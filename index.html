@@ -1,0 +1,71 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>雪落洛师 · 校园漫游</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#9fbaca;color:white;font:15px "Microsoft YaHei",sans-serif;overflow:hidden}
+#world,#shade{position:absolute;inset:0}#shade{background:linear-gradient(0deg,#10273dc9,transparent 54%),linear-gradient(135deg,#17355366,transparent 40%);pointer-events:none}
+header,footer,nav,button,.row{display:flex;align-items:center;gap:12px}
+header,footer{position:absolute;left:4%;right:4%;justify-content:space-between}header{top:5%}footer{bottom:5%;font-size:13px;letter-spacing:1px}
+b{letter-spacing:3px;font-size:17px}small{display:block;font:10px Arial;letter-spacing:2px;margin-top:5px}
+button{cursor:pointer;background:#19384f66;color:white;border:1px solid #ffffff61;padding:12px 18px;border-radius:30px;backdrop-filter:blur(14px);font:inherit}button:hover{background:#214763}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+main{position:absolute;bottom:12%;left:5%;text-shadow:0 3px 18px #19334977}
+h1{font: bold clamp(62px,7vw,118px) KaiTi,STKaiti,serif;margin:8px 0 17px;letter-spacing:.06em}
+#go{background:#ffda99;border:none;color:#293847;font-weight:bold;padding:17px 28px;font-size:17px;letter-spacing:3px;gap:28px}#go:hover{background:#ffedc5}
+#tag{letter-spacing:5px;font-size:13px}#tag:before{content:'';display:inline-block;width:38px;border-bottom:1px solid;vertical-align:middle;margin-right:14px}
+dialog{max-height:94vh;overflow:auto;background:#19344bee;color:white;border:1px solid #ffffff55;border-radius:22px;padding:22px;width:min(90vw,540px);backdrop-filter:blur(15px)}dialog::backdrop{background:#10233666}
+#map{display:block;margin:auto;width:min(100%,49vh);border-radius:14px;cursor:crosshair}
+#spots{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}#spots button{font-size:13px;padding:7px 11px}
+.play main,.play #shade,.play #hint{display:none}.play footer,.play header{text-shadow:0 1px 6px #132a40,0 0 3px #132a40}.play footer{background:#132b43aa;border-radius:25px;padding:12px 20px;right:auto}
+.play:after{content:'';position:absolute;top:50%;left:50%;width:4px;height:4px;background:white;border-radius:50%;box-shadow:0 0 3px #345;pointer-events:none}
+#mini{display:none;position:absolute;bottom:5%;right:4%;border-radius:50%;border:3px solid white}.play #mini{display:block}
+@media(max-width:780px){#hint,small,nav span{display:none}button{padding:10px}header b{font-size:13px}#mini{width:90px}footer{font-size:11px}}
+#surveyBar{display:flex;gap:8px;align-items:center;margin:10px 0;font-size:13px}
+#measure{font:inherit;border-radius:12px;padding:7px 10px;border:1px solid #ffffff55;background:#284a61;color:white}
+#measure[aria-pressed=true]{background:#ffda99;color:#17354a}
+#metres{display:block;margin-left:auto;text-align:right}
+#prefs{width:min(92vw,440px);padding:25px;background:#132e45f5}
+#prefs label,#prefs .row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+#prefs label{font-size:14px;padding:14px 0;border-bottom:1px solid #ffffff1a}
+#prefs input{accent-color:#ffda99;width:47%;cursor:pointer}
+#prefs input[type=checkbox]{width:19px;height:19px}
+#prefs output{color:#ffda99;min-width:48px;text-align:right}
+#prefs p{color:#c1d6df;font-size:13px;line-height:1.65}
+#prefs .primary{background:#ffda99;color:#132e45;font-weight:bold}
+#fps{font:13px monospace;color:#ffda99}
+.play.comfort:after{width:7px;height:7px;transform:translate(-50%,-50%);box-shadow:0 0 0 2px #10273caa}
+.play.comfort nav button{backdrop-filter:none}
+@media(max-height:620px){#prefs{padding:14px 20px}#prefs label{padding:8px 0}#prefs p{margin:6px 0}#prefs button{padding:8px 13px}}</style>
+<canvas id="world"></canvas><div id="shade"></div>
+<header><div class="row"><svg style="width:43px;height:43px" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22"/><path d="M8 21L24 12 40 21H8M12 25H36M15 25V33M21 25V33M27 25V33M33 25V33M11 35H37"/></svg><div><b>洛阳师范学院</b><small>LUOYANG NORMAL UNIVERSITY</small></div></div>
+<nav><button id="weather" title="切换雪量"><svg viewBox="0 0 24 24"><path d="M12 2V22M3 7L21 17M3 17L21 7M9 4L12 7 15 4M9 20L12 17 15 20M3 10L7 9 6 5M18 19L17 15 21 14M3 14L7 15 6 19M18 5L17 9 21 10"/></svg><span id="level">中雪</span></button>
+<button id="sound" title="环境音"><svg viewBox="0 0 24 24"><path d="M3 9H7L13 4V20L7 15H3ZM17 9L23 15M17 15L23 9"/></svg></button>
+<button id="settings" title="舒适设置 (C)"><svg viewBox="0 0 24 24"><path d="M3 6H7M11 6H21M3 18H13M17 18H21"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="18" r="2"/></svg><span>舒适设置 · C</span></button>
+<button id="atlas" title="校园地图"><svg viewBox="0 0 24 24"><path d="M2 5L9 2 15 5 22 2V19L15 22 9 19 2 22ZM9 2V19M15 5V22"/></svg><span>校园地图</span></button></nav></header>
+<dialog id="prefs">
+ <div class="row"><b>漫游舒适设置</b><button id="done" class="primary">完成</button></div>
+ <p>按 C 暂停调整。转动即停，飞行用空格上升、Q 下降。感到不适时请先停止游玩。</p>
+ <label>垂直视野<input id="fov" type="range" min="45" max="80"><output id="fovVal"></output></label>
+ <label>转向灵敏度<input id="sense" type="range" min="20" max="120" step="5"><output id="senseVal"></output></label>
+ <label>步行速度<input id="pace" type="range" min="0.6" max="6" step="0.1"><output id="paceVal"></output></label>
+ <label>飞行速度<input id="flight" type="range" min="2" max="80"><output id="flightVal"></output></label>
+ <label>流畅优先 · 简化阴影和湖面倒影<input type="checkbox" id="lite"></label>
+ <label>显示实时帧率<input type="checkbox" id="stats"></label>
+ <div class="row" style="margin-top:18px"><button id="resetPrefs">恢复舒适预设</button><span>Shift 加速</span></div>
+</dialog>
+<style>
+#tour{background:#102d48a8;padding:16px 21px;font-weight:600}
+#tour:hover{background:#183e60}
+.touring{cursor:none}.touring main,.touring header,.touring footer,.touring #shade{display:none}
+@media(max-width:520px){#go,#tour{padding:13px 12px;font-size:14px;gap:6px;letter-spacing:0}}
+</style>
+<main><div id="tag">伊滨校区 · 冬日漫游</div><h1>雪落洛师</h1><div class="row"><button id="go">开始漫游 <svg viewBox="0 0 24 24"><path d="M2 12H21M14 5L21 12 14 19"/></svg></button><button id="tour"><svg viewBox="0 0 24 24"><path d="M6 4L20 12L6 20Z"/></svg>航拍游览 · 29.5 秒</button></div></main>
+
+<footer><div class="row"><svg viewBox="0 0 24 24"><path d="M12 22Q4 14 4 10A8 8 0 1 1 20 10Q20 14 12 22Z"/><circle cx="12" cy="10" r="3"/></svg><span id="place">正南门</span></div><div id="hint">WASD 移动　·　鼠标 转向　·　Shift 奔跑　·　空格 跳跃　·　F 飞行　·　M 地图　·　Esc 暂停</div></footer>
+<canvas id="mini" width="156" height="156"></canvas>
+<dialog id="panel"><div class="row" style="justify-content:space-between;margin-bottom:12px"><b>校园地图</b><button id="loop">环湖步道</button><button id="route">西门 → G1</button><button id="close">关闭</button></div>
+<div id="surveyBar"><span>约 2850 亩 · 估算</span><button id="measure" aria-pressed="false">测距</button><output id="metres"></output></div>
+<canvas id="map" width="620" height="620"></canvas><div id="spots"></div></dialog>
+<script type="module" src="/main.js"></script></html>
+
+
+
+

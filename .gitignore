@@ -1,0 +1,9 @@
+node_modules/
+dist/
+lynu-images/
+*.jpg
+*.png
+*.mp4
+间距对照.html
+.env*
+*.log
